@@ -75,6 +75,14 @@ message Account {
         uint32 level = 2;
         uint32 rank = 3;
     }
+    message PeakMrEntry {
+        uint32 category = 1;
+        uint32 season_id = 2;
+        uint32 mr = 3;
+        uint32 game_count = 4;
+        bool invitation_confirmed = 5;
+        uint32 rank = 6;
+    }
     message PlatformDiamond {
         uint32 id = 1;
         uint32 count = 2;
@@ -113,6 +121,9 @@ message Account {
     repeated uint32 loading_image = 30;
     repeated .lq.FavoriteHu favorite_hu = 34;
     repeated .lq.Account.Badge badges = 35;
+    repeated .lq.Account.PeakMrEntry peak_mr_list = 36;
+    uint32 rank_display_preference = 37;
+    int32 faith = 38;
 }
 
 message AccountAchievementSnapshot {
@@ -162,6 +173,8 @@ message AccountActivityUpdate {
     repeated .lq.ActivityChooseGroupData choose_group_up_data = 21;
     repeated .lq.ActivityMMODataChanges mmo_data = 22;
     .lq.AccountActivityUpdate.ActivityBuffDataArrayDirty activity_buff = 23;
+    repeated .lq.ActivityMajWorkshopChanges work_shop_data = 24;
+    repeated .lq.ChestShopDiscountActivityData chest_shop_discount_data = 25;
 }
 
 message AccountCacheView {
@@ -183,6 +196,8 @@ message AccountCacheView {
     uint32 ban_deadline = 16;
     uint32 comment_ban = 17;
     uint32 ban_state = 18;
+    repeated .lq.PeakMrItem peak_mr_list = 19;
+    uint32 rank_display_preference = 20;
 }
 
 message AccountCharacterSnapshot {
@@ -1247,6 +1262,79 @@ message ActivityMajClubUpgradeDataChanges {
     .lq.UInt32Dirty wait_zone_level = 4;
 }
 
+message ActivityMajWorkshopChanges {
+    .lq.ActivityMajWorkshopGameDataChanges game = 1;
+    .lq.ActivityMajWorkshopIllustratedBookChanges illustrated_book = 2;
+    uint32 activity_id = 3;
+}
+
+message ActivityMajWorkshopCraft {
+    uint32 id = 1;
+    uint32 count = 2;
+}
+
+message ActivityMajWorkshopCraftArrayDirty {
+    bool dirty = 1;
+    repeated .lq.ActivityMajWorkshopCraft value = 2;
+}
+
+message ActivityMajWorkshopData {
+    uint32 activity_id = 1;
+    .lq.ActivityMajWorkshopGameData game = 2;
+    .lq.ActivityMajWorkshopIllustratedBook illustrated_book = 3;
+}
+
+message ActivityMajWorkshopGameData {
+    uint32 level = 1;
+    uint32 sell_bouns_count = 2;
+    repeated .lq.ActivityMajWorkshopCraft crafts = 3;
+    repeated .lq.ActivityMajWorkshopGarden gardens = 4;
+    repeated .lq.ActivityMajWorkshopOrder orders = 5;
+    uint32 last_sell_bouns_time = 7;
+    repeated uint32 understood_order_ids = 8;
+    uint32 selected_order_id = 9;
+}
+
+message ActivityMajWorkshopGameDataChanges {
+    .lq.UInt32Dirty level = 1;
+    .lq.UInt32Dirty sell_bouns_count = 2;
+    .lq.ActivityMajWorkshopCraftArrayDirty crafts = 3;
+    .lq.ActivityMajWorkshopGardenArrayDirty gardens = 4;
+    .lq.ActivityMajWorkshopOrderArrayDirty orders = 5;
+    .lq.UInt32Dirty selected_order_id = 6;
+}
+
+message ActivityMajWorkshopGarden {
+    uint32 id = 1;
+    uint32 last_collected_time = 2;
+}
+
+message ActivityMajWorkshopGardenArrayDirty {
+    bool dirty = 1;
+    repeated .lq.ActivityMajWorkshopGarden value = 2;
+}
+
+message ActivityMajWorkshopIllustratedBook {
+    repeated uint32 unlocked_craft_id = 1;
+    repeated uint32 have_read_craft_id = 2;
+}
+
+message ActivityMajWorkshopIllustratedBookChanges {
+    .lq.UInt32ArrayDirty unlocked_craft_id = 1;
+    .lq.UInt32ArrayDirty have_read_craft_id = 2;
+}
+
+message ActivityMajWorkshopOrder {
+    uint32 order_id = 1;
+    uint32 id = 2;
+    bool understood = 3;
+}
+
+message ActivityMajWorkshopOrderArrayDirty {
+    bool dirty = 1;
+    repeated .lq.ActivityMajWorkshopOrder value = 2;
+}
+
 message ActivityMarathonCheckData {
     uint32 round = 1;
     repeated uint32 item = 2;
@@ -2241,6 +2329,12 @@ message CharacterStatistic {
     uint32 highest_level_node = 4;
 }
 
+message ChestBindData {
+    uint32 bind_id = 1;
+    uint32 total_open_count = 2;
+    uint32 face_black_count = 3;
+}
+
 message ChestData {
     uint32 chest_id = 1;
     uint32 total_open_count = 2;
@@ -2253,6 +2347,40 @@ message ChestDataV2 {
     uint32 total_open_count = 2;
     uint32 face_black_count = 3;
     uint32 ticket_face_black_count = 4;
+}
+
+message ChestDiscountActivityData {
+    uint32 activity_id = 1;
+    uint32 open_count = 2;
+}
+
+message ChestInfoDataV3 {
+    uint32 version = 1;
+    repeated .lq.ChestBindData bind_data = 3;
+    repeated .lq.ChestNewActivityData chest_new_activity = 4;
+    repeated .lq.ChestDiscountActivityData chest_discount_activity = 5;
+}
+
+message ChestNewActivityData {
+    message ChestNewRecord {
+        uint32 resource_id = 1;
+        uint32 resource_count = 2;
+        uint32 time = 3;
+    }
+    uint32 activity_id = 1;
+    repeated .lq.ChestNewActivityData.ChestNewRecord new_records = 2;
+    uint32 open_count = 3;
+    uint32 chest_id = 4;
+}
+
+message ChestShopBoughtRecordData {
+    uint32 group_id = 1;
+    uint32 bought_count = 2;
+}
+
+message ChestShopDiscountActivityData {
+    uint32 activity_id = 1;
+    repeated .lq.ChestShopBoughtRecordData bought_record = 2;
 }
 
 message ChuanmaGang {
@@ -2693,6 +2821,8 @@ message GameEndResult {
         int32 part_point_2 = 4;
         int32 grading_score = 5;
         int32 gold = 6;
+        uint32 origin_mr = 7;
+        uint32 final_mr = 8;
     }
     repeated .lq.GameEndResult.PlayerItem players = 1;
 }
@@ -2715,6 +2845,8 @@ message GameFinalSnapshot {
         int32 part_point_2 = 4;
         int32 grading_score = 5;
         int32 gold = 6;
+        uint32 origin_mr = 7;
+        uint32 final_mr = 8;
     }
     message GameSeat {
         uint32 type = 1;
@@ -2768,6 +2900,9 @@ message GameMetaData {
     uint32 mode_id = 2;
     uint32 contest_uid = 3;
     .lq.ContestGameMetaData contest_info = 4;
+    uint32 peak_season_id = 5;
+    uint32 peak_category = 6;
+    repeated .lq.PeakMrItem peak_mr_list = 7;
 }
 
 message GameMode {
@@ -3411,12 +3546,22 @@ message NotifyGameFinishRewardV2 {
         bool is_graded = 4;
         repeated .lq.RewardSlot rewards = 5;
     }
+    message MrChange {
+        uint32 account_id = 1;
+        uint32 category = 2;
+        uint32 origin = 3;
+        uint32 final = 4;
+        uint32 origin_rank = 5;
+        uint32 final_rank = 6;
+    }
     uint32 mode_id = 1;
     .lq.NotifyGameFinishRewardV2.LevelChange level_change = 2;
     .lq.NotifyGameFinishRewardV2.MatchChest match_chest = 3;
     .lq.NotifyGameFinishRewardV2.MainCharacter main_character = 4;
     .lq.NotifyGameFinishRewardV2.CharacterGift character_gift = 5;
     repeated .lq.BadgeAchieveProgress badges = 6;
+    repeated .lq.NotifyGameFinishRewardV2.MrChange mr_change_list = 7;
+    uint32 peak_template_id = 8;
 }
 
 message NotifyGamePause {
@@ -3460,11 +3605,18 @@ message NotifyMatchFailed {
 }
 
 message NotifyMatchGameStart {
+    message MrItem {
+        uint32 account_id = 1;
+        uint32 mr = 2;
+        uint32 category = 3;
+        uint32 rank = 4;
+    }
     string game_url = 1;
     string connect_token = 2;
     string game_uuid = 3;
     uint32 match_mode_id = 4;
     string location = 5;
+    repeated .lq.NotifyMatchGameStart.MrItem mr_list = 6;
 }
 
 message NotifyMatchTimeout {
@@ -3645,6 +3797,15 @@ message PaymentSettingV2 {
     repeated .lq.PaymentSettingV2.PaymentSettingUnit payment_platforms = 2;
 }
 
+message PeakMrItem {
+    uint32 category = 1;
+    uint32 season_id = 2;
+    uint32 mr = 3;
+    uint32 game_count = 4;
+    uint32 rank = 5;
+    uint32 account_id = 6;
+}
+
 message PlayerBaseView {
     uint32 account_id = 1;
     uint32 avatar_id = 2;
@@ -3655,6 +3816,8 @@ message PlayerBaseView {
     uint32 avatar_frame = 7;
     uint32 verified = 8;
     uint32 is_banned = 9;
+    repeated .lq.PeakMrItem peak_mr_list = 10;
+    uint32 rank_display_preference = 11;
 }
 
 message PlayerGameView {
@@ -3670,6 +3833,9 @@ message PlayerGameView {
     repeated .lq.ViewSlot views = 10;
     uint32 team_id = 11;
     string team_name = 12;
+    repeated .lq.PeakMrItem peak_mr_list = 13;
+    uint32 rank_display_preference = 14;
+    uint32 peak_template_id = 15;
 }
 
 message PlayerLeaving {
@@ -4122,6 +4288,11 @@ message RecordPlayerResult {
     uint32 action_zimo = 12;
     uint32 action_chong = 13;
     uint32 verified = 14;
+    uint32 origin_mr = 15;
+    uint32 final_mr = 16;
+    uint32 origin_mr_rank = 17;
+    uint32 peak_template_id = 18;
+    uint32 rank_display_preference = 19;
 }
 
 message RecordRevealTile {
@@ -4372,6 +4543,7 @@ message ReqBuyFestivalProposal {
 message ReqBuyFromChestShop {
     uint32 goods_id = 1;
     uint32 count = 2;
+    uint32 price = 3;
 }
 
 message ReqBuyFromShop {
@@ -4451,6 +4623,11 @@ message ReqCheckPrivacy {
     }
     string device_type = 1;
     repeated .lq.ReqCheckPrivacy.Versions versions = 2;
+}
+
+message ReqChestNewActivitySelect {
+    uint32 activity_id = 1;
+    uint32 chest_id = 2;
 }
 
 message ReqChiPengGang {
@@ -5441,6 +5618,76 @@ message ReqMajClubActivityUpgradeWaiting {
     uint32 activity_id = 1;
 }
 
+message ReqMajWorkshopActivityCollect {
+    uint32 activity_id = 1;
+    uint32 garden_id = 2;
+}
+
+message ReqMajWorkshopActivityCraft {
+    uint32 activity_id = 1;
+    repeated uint32 crafts = 2;
+}
+
+message ReqMajWorkshopActivityFetchData {
+    uint32 activity_id = 1;
+}
+
+message ReqMajWorkshopActivityGardenRestore {
+    uint32 activity_id = 1;
+    uint32 garden_id = 2;
+}
+
+message ReqMajWorkshopActivityGardenRestoreAndCollect {
+    uint32 activity_id = 1;
+    uint32 garden_id = 2;
+}
+
+message ReqMajWorkshopActivityQuickCraft {
+    message ActivityMajWorkshopCraftStep {
+        repeated .lq.ReqMajWorkshopActivityQuickCraft.CraftInput input = 1;
+        uint32 output_craft_id = 2;
+    }
+    message ActivityMajWorkshopGardenCollect {
+        uint32 garden_id = 1;
+        bool use_free_collect = 2;
+        uint32 cost = 3;
+    }
+    message CraftInput {
+        uint32 craft_id = 1;
+        uint32 from = 2;
+    }
+    uint32 activity_id = 1;
+    uint32 target_craft_id = 2;
+    repeated .lq.ReqMajWorkshopActivityQuickCraft.ActivityMajWorkshopGardenCollect garden_collects = 3;
+    repeated .lq.ReqMajWorkshopActivityQuickCraft.ActivityMajWorkshopCraftStep craft_steps = 4;
+}
+
+message ReqMajWorkshopActivityRead {
+    uint32 activity_id = 1;
+    repeated uint32 craft_id_list = 2;
+}
+
+message ReqMajWorkshopActivityRecovery {
+    uint32 activity_id = 1;
+    uint32 craft_id = 2;
+}
+
+message ReqMajWorkshopActivitySetSelectedOrder {
+    uint32 activity_id = 1;
+    uint32 id = 2;
+}
+
+message ReqMajWorkshopActivitySubmitOrder {
+    uint32 activity_id = 1;
+    uint32 order_id = 2;
+    uint32 craft_id = 3;
+}
+
+message ReqMajWorkshopActivityUnderstandOrder {
+    uint32 activity_id = 1;
+    uint32 order_id = 2;
+}
+
 message ReqMarathonActivityFinishRace {
     uint32 activity_id = 1;
     repeated .lq.ActivityMarathonCheckData race_data = 2;
@@ -5546,6 +5793,7 @@ message ReqOpenChest {
     bool use_ticket = 3;
     uint32 choose_up_activity_id = 4;
     uint32 choose_group_activity_id = 5;
+    uint32 chest_new_activity_id = 6;
 }
 
 message ReqOpenGacha {
@@ -5576,6 +5824,10 @@ message ReqOpenidCheck {
 
 message ReqPayMonthTicket {
     uint32 ticket_id = 1;
+}
+
+message ReqPeakSeasonConfirm {
+    uint32 season_id = 1;
 }
 
 message ReqPlatformBillingProducts {
@@ -5805,6 +6057,16 @@ message ReqSearchAccountByPattern {
     string pattern = 2;
 }
 
+message ReqSeasonInfo {
+    uint32 season_type = 1;
+}
+
+message ReqSeasonLeaderboard {
+    uint32 season_type = 1;
+    uint32 season_id = 2;
+    uint32 dimension = 3;
+}
+
 message ReqSelectChestChooseGroupActivity {
     uint32 activity_id = 1;
     uint32 selection = 2;
@@ -5887,8 +6149,16 @@ message ReqSetHiddenCharacter {
     repeated uint32 chara_list = 1;
 }
 
+message ReqSetHiddenHandsView {
+    repeated uint32 hidden_hands_view = 1;
+}
+
 message ReqSetLoadingImage {
     repeated uint32 images = 1;
+}
+
+message ReqSetRankDisplayPreference {
+    uint32 type = 1;
 }
 
 message ReqSetVerifiedHidden {
@@ -6298,6 +6568,7 @@ message ResAccountActivityData {
     repeated .lq.ActivityMarathonData marathon_data = 37;
     repeated .lq.ActivityChooseGroupData choose_group_up_data = 38;
     repeated .lq.ActivityMMOData mmo_data = 39;
+    repeated .lq.ChestShopDiscountActivityData chest_shop_discount_data = 40;
 }
 
 message ResAccountChallengeRankInfo {
@@ -6440,9 +6711,7 @@ message ResBuyFestivalProposal {
 
 message ResBuyFromChestShop {
     .lq.Error error = 1;
-    uint32 chest_id = 2;
-    uint32 consume_count = 3;
-    int32 faith_count = 4;
+    repeated .lq.ChestShopDiscountActivityData chest_discount_activity = 5;
 }
 
 message ResBuyFromShop {
@@ -6488,6 +6757,7 @@ message ResCharacterInfo {
     repeated uint32 character_sort = 9;
     repeated uint32 hidden_characters = 10;
     repeated uint32 other_character_sort = 11;
+    repeated uint32 hidden_hands_view = 12;
 }
 
 message ResClientValue {
@@ -6893,6 +7163,11 @@ message ResFetchAccountInfoExtra {
             uint32 seat = 7;
             .lq.AccountLevel level = 8;
             .lq.AccountLevel level3 = 9;
+            uint32 origin_mr = 10;
+            uint32 final_mr = 11;
+            uint32 origin_mr_rank = 12;
+            uint32 peak_template_id = 13;
+            uint32 rank_display_preference = 14;
         }
         string uuid = 1;
         uint32 start_time = 2;
@@ -6978,6 +7253,11 @@ message ResFetchChallengeInfo {
     uint32 match_count = 5;
     uint32 ticket_id = 6;
     repeated uint32 rewarded_season = 7;
+}
+
+message ResFetchChestInfo {
+    .lq.Error error = 1;
+    .lq.ChestInfoDataV3 chest_info = 2;
 }
 
 message ResFetchCommentContent {
@@ -7164,6 +7444,8 @@ message ResFetchInfo {
     .lq.ResFetchSeerInfo seer_info = 33;
     .lq.ResFetchAnnualReportInfo annual_report_info = 34;
     .lq.ResFetchRechargeInfo recharge_info = 35;
+    .lq.ResPeakSeasonData peak_season_data = 36;
+    .lq.ResFetchChestInfo chest_info = 37;
 }
 
 message ResFetchJPCommonCreditCardOrder {
@@ -7692,6 +7974,66 @@ message ResMajClubActivityStartDay {
     repeated .lq.ActivityMajClubCustomerData customers = 3;
 }
 
+message ResMajWorkshopActivityCollect {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
+message ResMajWorkshopActivityCraft {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+    uint32 greate_craft_id = 3;
+    bool greate_success = 4;
+    repeated uint32 greate_success_craft = 5;
+}
+
+message ResMajWorkshopActivityFetchData {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopData data = 2;
+}
+
+message ResMajWorkshopActivityGardenRestore {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
+message ResMajWorkshopActivityGardenRestoreAndCollect {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
+message ResMajWorkshopActivityQuickCraft {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
+message ResMajWorkshopActivityRead {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
+message ResMajWorkshopActivityRecovery {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+    repeated .lq.ExecuteReward extra_reward = 3;
+}
+
+message ResMajWorkshopActivitySetSelectedOrder {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
+message ResMajWorkshopActivitySubmitOrder {
+    .lq.Error error = 1;
+    bool success = 2;
+    .lq.ActivityMajWorkshopChanges changes = 3;
+}
+
+message ResMajWorkshopActivityUnderstandOrder {
+    .lq.Error error = 1;
+    .lq.ActivityMajWorkshopChanges changes = 2;
+}
+
 message ResMarathonActivityFinishRace {
     .lq.Error error = 1;
     .lq.MarathonGameRecord highest_record = 2;
@@ -7705,13 +8047,8 @@ message ResMarathonActivityStartRace {
 }
 
 message ResMisc {
-    message MiscFaithData {
-        uint32 faith_id = 1;
-        int32 count = 2;
-    }
     .lq.Error error = 1;
     repeated uint32 recharged_list = 2;
-    repeated .lq.ResMisc.MiscFaithData faiths = 3;
     uint32 verified_hidden = 4;
     uint32 verified_value = 5;
     uint32 disable_room_random_bot_char = 6;
@@ -7793,8 +8130,8 @@ message ResOpenChest {
     .lq.Error error = 1;
     repeated .lq.OpenResult results = 2;
     uint32 total_open_count = 3;
-    uint32 faith_count = 4;
     repeated .lq.ResOpenChest.ChestReplaceCountData chest_replace_up = 5;
+    .lq.ChestInfoDataV3 chest_info = 6;
 }
 
 message ResOpenGacha {
@@ -7819,6 +8156,20 @@ message ResPayMonthTicket {
     .lq.Error error = 1;
     uint32 resource_id = 2;
     uint32 resource_count = 3;
+}
+
+message ResPeakSeasonData {
+    message PeakMrEntry {
+        uint32 category = 1;
+        uint32 season_id = 2;
+        uint32 mr = 3;
+        uint32 game_count = 4;
+        bool invitation_confirmed = 5;
+        uint32 rank = 6;
+    }
+    .lq.Error error = 1;
+    repeated .lq.ResPeakSeasonData.PeakMrEntry peak_mr_list = 2;
+    uint32 rank_display_preference = 3;
 }
 
 message ResPlatformBillingProducts {
@@ -8083,6 +8434,31 @@ message ResSearchAccountbyEidLobby {
     uint32 account_id = 2;
 }
 
+message ResSeasonInfo {
+    message SeasonInfo {
+        uint32 season_type = 1;
+        uint32 season_id = 2;
+        uint32 start_time = 3;
+        uint32 end_time = 4;
+        uint32 state = 5;
+        uint32 template_id = 6;
+    }
+    .lq.Error error = 1;
+    repeated .lq.ResSeasonInfo.SeasonInfo season_list = 2;
+}
+
+message ResSeasonLeaderboard {
+    message Item {
+        uint32 account_id = 1;
+        int64 score = 2;
+        uint32 count = 3;
+        string data = 4;
+    }
+    .lq.Error error = 1;
+    repeated .lq.ResSeasonLeaderboard.Item items = 2;
+    uint32 self_rank = 3;
+}
+
 message ResSelfRoom {
     .lq.Error error = 1;
     .lq.Room room = 2;
@@ -8112,6 +8488,11 @@ message ResServerTime {
 message ResSetHiddenCharacter {
     .lq.Error error = 1;
     repeated uint32 hidden_characters = 2;
+}
+
+message ResSetHiddenHandsView {
+    .lq.Error error = 1;
+    repeated uint32 hidden_hands_view = 2;
 }
 
 message ResSetVillageWorker {
@@ -8726,6 +9107,10 @@ message TingPaiInfo {
     bool yiman_zimo = 7;
     uint32 count_zimo = 8;
     uint32 fu_zimo = 9;
+    uint32 dora_count = 10;
+    uint32 li_dora_count = 11;
+    uint32 red_dora_count = 12;
+    uint32 ying_count = 13;
 }
 
 message TransparentData {
@@ -8884,6 +9269,7 @@ service Lobby {
     rpc changeCommonView (ReqChangeCommonView) returns (ResCommon);
     rpc changeMainCharacter (ReqChangeMainCharacter) returns (ResCommon);
     rpc checkPrivacy (ReqCheckPrivacy) returns (ResCommon);
+    rpc chestNewActivitySelect (ReqChestNewActivitySelect) returns (ResCommon);
     rpc clientMessage (ReqClientMessage) returns (ResCommon);
     rpc combiningRecycleCraft (ReqCombiningRecycleCraft) returns (ResCombiningRecycleCraft);
     rpc completeActivityFlipTask (ReqCompleteActivityTask) returns (ResCommon);
@@ -8897,6 +9283,7 @@ service Lobby {
     rpc completeSegmentTaskReward (ReqCompleteSegmentTaskReward) returns (ResCompleteSegmentTaskReward);
     rpc completeVillageTask (ReqCompleteVillageTask) returns (ResCompleteVillageTask);
     rpc composeShard (ReqComposeShard) returns (ResCommon);
+    rpc confirmPeakSeason (ReqPeakSeasonConfirm) returns (ResCommon);
     rpc createAlipayAppOrder (ReqCreateAlipayAppOrder) returns (ResCreateAlipayAppOrder);
     rpc createAlipayOrder (ReqCreateAlipayOrder) returns (ResCreateAlipayOrder);
     rpc createAlipayScanOrder (ReqCreateAlipayScanOrder) returns (ResCreateAlipayScanOrder);
@@ -8986,6 +9373,7 @@ service Lobby {
     rpc fetchChallengeLeaderboard (ReqChallangeLeaderboard) returns (ResChallengeLeaderboard);
     rpc fetchChallengeSeason (ReqCommon) returns (ResChallengeSeasonInfo);
     rpc fetchCharacterInfo (ReqCommon) returns (ResCharacterInfo);
+    rpc fetchChestInfo (ReqCommon) returns (ResFetchChestInfo);
     rpc fetchClientValue (ReqCommon) returns (ResClientValue);
     rpc fetchCollectedGameRecordList (ReqCommon) returns (ResCollectedGameRecordList);
     rpc fetchCommentContent (ReqFetchCommentContent) returns (ResFetchCommentContent);
@@ -9038,6 +9426,7 @@ service Lobby {
     rpc fetchNextGameRecordList (ReqNextGameRecordList) returns (ResNextGameRecordList);
     rpc fetchOBToken (ReqFetchOBToken) returns (ResFetchOBToken);
     rpc fetchOauth2Info (ReqFetchOauth2) returns (ResFetchOauth2);
+    rpc fetchPeakSeasonData (ReqCommon) returns (ResPeakSeasonData);
     rpc fetchPhoneLoginBind (ReqCommon) returns (ResFetchPhoneLoginBind);
     rpc fetchPlatformProducts (ReqPlatformBillingProducts) returns (ResPlatformBillingProducts);
     rpc fetchProgressRewardActivityInfo (ReqFetchProgressRewardActivityInfo) returns (ResFetchProgressRewardActivityInfo);
@@ -9055,6 +9444,8 @@ service Lobby {
     rpc fetchReviveCoinInfo (ReqCommon) returns (ResReviveCoinInfo);
     rpc fetchRollingNotice (ReqFetchRollingNotice) returns (ResFetchRollingNotice);
     rpc fetchRoom (ReqCommon) returns (ResSelfRoom);
+    rpc fetchSeasonInfo (ReqSeasonInfo) returns (ResSeasonInfo);
+    rpc fetchSeasonLeaderboard (ReqSeasonLeaderboard) returns (ResSeasonLeaderboard);
     rpc fetchSeerInfo (ReqCommon) returns (ResFetchSeerInfo);
     rpc fetchSeerReport (ReqFetchSeerReport) returns (ResFetchSeerReport);
     rpc fetchSeerReportList (ReqCommon) returns (ResFetchSeerReportList);
@@ -9112,6 +9503,17 @@ service Lobby {
     rpc majClubActivityUpgradeCharacterTag (ReqMajClubActivityUpgradeCharacterTag) returns (ResMajClubActivityCommon);
     rpc majClubActivityUpgradeRoomFee (ReqMajClubActivityUpgradeRoomFee) returns (ResMajClubActivityCommon);
     rpc majClubActivityUpgradeWaiting (ReqMajClubActivityUpgradeWaiting) returns (ResMajClubActivityCommon);
+    rpc majWorkshopActivityCollect (ReqMajWorkshopActivityCollect) returns (ResMajWorkshopActivityCollect);
+    rpc majWorkshopActivityCraft (ReqMajWorkshopActivityCraft) returns (ResMajWorkshopActivityCraft);
+    rpc majWorkshopActivityFetchData (ReqMajWorkshopActivityFetchData) returns (ResMajWorkshopActivityFetchData);
+    rpc majWorkshopActivityGardenRestore (ReqMajWorkshopActivityGardenRestore) returns (ResMajWorkshopActivityGardenRestore);
+    rpc majWorkshopActivityGardenRestoreAndCollect (ReqMajWorkshopActivityGardenRestoreAndCollect) returns (ResMajWorkshopActivityGardenRestoreAndCollect);
+    rpc majWorkshopActivityQuickCraft (ReqMajWorkshopActivityQuickCraft) returns (ResMajWorkshopActivityQuickCraft);
+    rpc majWorkshopActivityRead (ReqMajWorkshopActivityRead) returns (ResMajWorkshopActivityRead);
+    rpc majWorkshopActivityRecovery (ReqMajWorkshopActivityRecovery) returns (ResMajWorkshopActivityRecovery);
+    rpc majWorkshopActivitySetSelectedOrder (ReqMajWorkshopActivitySetSelectedOrder) returns (ResMajWorkshopActivitySetSelectedOrder);
+    rpc majWorkshopActivitySubmitOrder (ReqMajWorkshopActivitySubmitOrder) returns (ResMajWorkshopActivitySubmitOrder);
+    rpc majWorkshopActivityUnderstandOrder (ReqMajWorkshopActivityUnderstandOrder) returns (ResMajWorkshopActivityUnderstandOrder);
     rpc marathonActivityFinishRace (ReqMarathonActivityFinishRace) returns (ResMarathonActivityFinishRace);
     rpc marathonActivityStartRace (ReqMarathonActivityStartRace) returns (ResMarathonActivityStartRace);
     rpc matchGame (ReqJoinMatchQueue) returns (ResCommon);
@@ -9205,8 +9607,10 @@ service Lobby {
     rpc setActivityBuff (ReqSetActivityBuff) returns (ResActivityBuff);
     rpc setFriendRoomRandomBotChar (ReqSetFriendRoomRandomBotChar) returns (ResCommon);
     rpc setHiddenCharacter (ReqSetHiddenCharacter) returns (ResSetHiddenCharacter);
+    rpc setHiddenHandsView (ReqSetHiddenHandsView) returns (ResSetHiddenHandsView);
     rpc setLoadingImage (ReqSetLoadingImage) returns (ResCommon);
     rpc setRandomCharacter (ReqRandomCharacter) returns (ResCommon);
+    rpc setRankDisplayPreference (ReqSetRankDisplayPreference) returns (ResCommon);
     rpc setVerifiedHidden (ReqSetVerifiedHidden) returns (ResCommon);
     rpc setVillageWorker (ReqSetVillageWorker) returns (ResSetVillageWorker);
     rpc shootActivityAttackEnemies (ReqShootActivityAttackEnemies) returns (ResShootActivityAttackEnemies);
